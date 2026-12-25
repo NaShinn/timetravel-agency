@@ -55,37 +55,48 @@ const DESTINATIONS = [
   },
 ];
 
+/* Rang d'un élément dans sa cascade (lu par le CSS : .rise et .art) */
+const rank = (i) => ({ "--i": i });
+
+const prefersCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const scrollMode = () => (prefersCalm() ? "auto" : "smooth");
+
 const fmt = (n) => n.toLocaleString("fr-FR") + " €";
 
-/* ---------- Visuels SVG génératifs par destination ---------- */
+/* ---------- Visuels SVG génératifs par destination ----------
+   Chaque époque a son propre mouvement (voir "scènes" dans le CSS) :
+   Crétacé = la terre se soulève · Florence = croquis puis couleur
+   Paris = la tour se construit, puis les lampes s'allument        */
 function DestinationArt({ dest }) {
   const [c1, c2, c3] = dest.palette;
   if (dest.id === "cretace") {
     return (
-      <svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice" style={{ width: "100%", height: "100%" }}>
+      <svg className="art art-cretace" viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice" style={{ width: "100%", height: "100%" }}>
         <defs>
           <linearGradient id="sky-c" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#e7c98f" /><stop offset="55%" stopColor="#c98f5a" /><stop offset="100%" stopColor={c2} />
           </linearGradient>
         </defs>
         <rect width="400" height="280" fill="url(#sky-c)" />
-        <circle cx="310" cy="70" r="34" fill="#fbe6b0" opacity="0.9" />
+        <circle className="sun" cx="310" cy="70" r="34" fill="#fbe6b0" opacity="0.9" />
         {[0, 1, 2].map((i) => (
-          <path key={i} d={`M${40 + i * 130} 200 q30 -90 60 0 z`} fill={c1} opacity={0.9 - i * 0.15} />
+          <path key={i} className="peak" style={rank(i)} d={`M${40 + i * 130} 200 q30 -90 60 0 z`} fill={c1} opacity={0.9 - i * 0.15} />
         ))}
         <path d="M0 230 q200 -40 400 0 v50 H0 z" fill={c1} />
         <g stroke={c3} strokeWidth="2" fill="none" opacity="0.8">
-          <path d="M60 235 q-6 -30 8 -44 q14 8 6 30" />
-          <path d="M120 240 q-4 -24 10 -36 q10 8 4 26" />
+          <path className="fern" style={rank(0)} d="M60 235 q-6 -30 8 -44 q14 8 6 30" />
+          <path className="fern" style={rank(1)} d="M120 240 q-4 -24 10 -36 q10 8 4 26" />
         </g>
-        <path d="M250 250 q20 -50 60 -56 q-10 22 6 30 q-30 6 -32 30 z" fill="#2a4a35" opacity="0.85" />
-        <circle cx="296" cy="206" r="3" fill="#0c1a10" />
+        <g className="saurian">
+          <path d="M250 250 q20 -50 60 -56 q-10 22 6 30 q-30 6 -32 30 z" fill="#2a4a35" opacity="0.85" />
+          <circle cx="296" cy="206" r="3" fill="#0c1a10" />
+        </g>
       </svg>
     );
   }
   if (dest.id === "florence") {
     return (
-      <svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice" style={{ width: "100%", height: "100%" }}>
+      <svg className="art art-florence" viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice" style={{ width: "100%", height: "100%" }}>
         <defs>
           <linearGradient id="sky-f" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#f0dcae" /><stop offset="100%" stopColor="#cf9b5e" />
@@ -94,15 +105,15 @@ function DestinationArt({ dest }) {
         <rect width="400" height="280" fill="url(#sky-f)" />
         <rect y="150" width="400" height="130" fill={c1} />
         {[20, 70, 120, 250, 300, 350].map((x, i) => (
-          <rect key={i} x={x} y={110 + (i % 2) * 12} width="34" height="60" fill={c2} opacity="0.92" />
+          <rect key={i} className="ink" style={rank(i)} pathLength="1" stroke={c2} x={x} y={110 + (i % 2) * 12} width="34" height="60" fill={c2} opacity="0.92" />
         ))}
         {/* Duomo */}
-        <path d="M180 150 q20 -64 40 0 z" fill={c3} />
-        <rect x="178" y="150" width="44" height="40" fill={c2} />
-        <path d="M200 70 l6 18 h-12 z" fill={c3} />
+        <path className="ink" style={rank(7)} pathLength="1" stroke={c2} d="M180 150 q20 -64 40 0 z" fill={c3} />
+        <rect className="ink" style={rank(6)} pathLength="1" stroke={c2} x="178" y="150" width="44" height="40" fill={c2} />
+        <path className="ink" style={rank(8)} pathLength="1" stroke={c2} d="M200 70 l6 18 h-12 z" fill={c3} />
         <rect x="150" y="170" width="100" height="110" fill={c1} />
         <g fill={c3} opacity="0.85">
-          {[160, 180, 200, 220, 240].map((x, i) => <rect key={i} x={x} y="190" width="8" height="20" />)}
+          {[160, 180, 200, 220, 240].map((x, i) => <rect key={i} className="window" style={rank(i)} x={x} y="190" width="8" height="20" />)}
         </g>
         <rect y="250" width="400" height="30" fill="#5a3b1e" opacity="0.6" />
       </svg>
@@ -110,7 +121,7 @@ function DestinationArt({ dest }) {
   }
   // paris
   return (
-    <svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice" style={{ width: "100%", height: "100%" }}>
+    <svg className="art art-paris" viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice" style={{ width: "100%", height: "100%" }}>
       <defs>
         <linearGradient id="sky-p" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#2c3e63" /><stop offset="60%" stopColor="#7d6e8f" /><stop offset="100%" stopColor="#d8a36a" />
@@ -120,17 +131,18 @@ function DestinationArt({ dest }) {
       <circle cx="80" cy="60" r="26" fill="#f5e3b3" opacity="0.85" />
       {/* Tour Eiffel */}
       <g stroke={c3} strokeWidth="2.5" fill="none">
-        <path d="M200 40 L172 240 M200 40 L228 240" />
-        <path d="M186 130 L214 130 M178 180 L222 180 M168 240 L232 240" />
-        <path d="M192 90 L208 90" />
+        {/* tracés du sol vers le sommet, dans l'ordre de construction */}
+        {["M172 240 L200 40", "M228 240 L200 40", "M168 240 L232 240", "M178 180 L222 180", "M186 130 L214 130", "M192 90 L208 90"].map((d, i) => (
+          <path key={d} className={i < 2 ? "iron leg" : "iron"} style={rank(i < 2 ? 0 : i - 2)} pathLength="1" d={d} />
+        ))}
       </g>
-      <path d="M200 40 l0 -14" stroke={c3} strokeWidth="2" />
+      <path className="iron" style={rank(5)} pathLength="1" d="M200 40 l0 -14" stroke={c3} strokeWidth="2" />
       <rect y="240" width="400" height="40" fill={c1} />
       {[30, 70, 300, 340, 370].map((x, i) => (
         <rect key={i} x={x} y={200 - (i % 3) * 18} width="22" height={80 + (i % 3) * 18} fill={c2} opacity="0.8" />
       ))}
       <g fill="#f5e3b3" opacity="0.9">
-        {Array.from({ length: 14 }).map((_, i) => <circle key={i} cx={20 + i * 28} cy={258} r="1.6" />)}
+        {Array.from({ length: 14 }).map((_, i) => <circle key={i} className="lamp" style={rank(i)} cx={20 + i * 28} cy={244} r="1.6" />)}
       </g>
     </svg>
   );
@@ -141,7 +153,10 @@ function useReveal() {
   useEffect(() => {
     const els = document.querySelectorAll("[data-reveal]");
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add("is-visible"); }),
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) e.target.classList.add("is-visible");   // définitif : lance l'entrée
+        e.target.classList.toggle("in-view", e.isIntersecting);       // met les boucles en pause hors écran
+      }),
       { threshold: 0.15 }
     );
     els.forEach((el) => io.observe(el));
@@ -185,7 +200,7 @@ function Chatbot() {
   const [msgs, setMsgs] = useState([{ from: "bot", text: BOT_INTRO }]);
   const [val, setVal] = useState("");
   const endRef = useRef(null);
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, open]);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: scrollMode() }); }, [msgs, open]);
 
   const send = () => {
     const text = val.trim();
@@ -213,7 +228,7 @@ function Chatbot() {
           </div>
           <div className="chat-body">
             {msgs.map((m, i) => (
-              <div key={i} className={`bubble ${m.from}`}>{m.text}</div>
+              <div key={i} className={`bubble rise ${m.from}`}>{m.text}</div>
             ))}
             <div ref={endRef} />
           </div>
@@ -266,11 +281,16 @@ function Quiz({ onResult }) {
       <div className="quiz-progress">
         {QUIZ.map((_, i) => <span key={i} className={i <= step ? "on" : ""} />)}
       </div>
-      <h3>{QUIZ[step].q}</h3>
-      <div className="quiz-opts">
-        {QUIZ[step].a.map(([label, tag]) => (
-          <button key={label} onClick={() => pick(tag)}>{label}</button>
-        ))}
+      {/* key={step} : chaque question rejoue son entrée */}
+      <div key={step}>
+        <h3 className="rise">{QUIZ[step].q}</h3>
+        <div className="quiz-opts">
+          {QUIZ[step].a.map(([label, tag], i) => (
+            <div className="rise" style={rank(i + 1)} key={label}>
+              <button onClick={() => pick(tag)}>{label}</button>
+            </div>
+          ))}
+        </div>
       </div>
       <button className="quiz-reset" onClick={reset}>Recommencer</button>
     </div>
@@ -285,16 +305,16 @@ export default function App() {
   const [booking, setBooking] = useState({ dest: "paris", date: "", name: "", email: "", done: false });
   const heroRef = useRef(null);
 
-  // parallax léger du hero
+  // parallax léger du hero, plafonné pour que le ciel ne quitte pas la section
   useEffect(() => {
     const onScroll = () => {
-      if (heroRef.current) heroRef.current.style.setProperty("--y", `${window.scrollY * 0.3}px`);
+      if (heroRef.current) heroRef.current.style.setProperty("--y", `${Math.min(window.scrollY * 0.12, 90)}px`);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: scrollMode() });
 
   const submitBooking = () => {
     if (!booking.date || !booking.name || !booking.email) return;
@@ -321,17 +341,17 @@ export default function App() {
       <section id="top" className="hero" ref={heroRef}>
         <div className="hero-stars" />
         <div className="hero-inner">
-          <p className="eyebrow">Agence de voyage temporel · depuis 2387</p>
-          <h1>Choisissez votre<br /><span>siècle</span>.</h1>
-          <p className="lede">
+          <p className="eyebrow rise">Agence de voyage temporel · depuis 2387</p>
+          <h1 className="rise" style={rank(1)}>Choisissez votre<br /><span>siècle</span>.</h1>
+          <p className="lede rise" style={rank(2)}>
             Trois époques. Une seule porte. Nous escortons les voyageurs à travers le temps
             vers les instants où le monde a changé de visage.
           </p>
-          <div className="hero-cta">
+          <div className="hero-cta rise" style={rank(3)}>
             <button className="btn-gold" onClick={() => scrollTo("destinations")}>Explorer les époques</button>
             <button className="btn-ghost" onClick={() => scrollTo("quiz")}>Trouver mon voyage idéal</button>
           </div>
-          <div className="hero-coords">
+          <div className="hero-coords rise" style={rank(4)}>
             {DESTINATIONS.map((d) => (
               <button key={d.id} onClick={() => scrollTo("destinations")}>
                 <strong>{d.year}</strong><span>{d.yearLabel}</span>
@@ -346,19 +366,19 @@ export default function App() {
       <section className="agency" data-reveal>
         <div className="agency-grid">
           <div>
-            <p className="eyebrow">L'agence</p>
-            <h2>Le temps n'est pas une ligne. C'est une destination.</h2>
+            <p className="eyebrow rise">L'agence</p>
+            <h2 className="rise" style={rank(1)}>Le temps n'est pas une ligne. C'est une destination.</h2>
           </div>
           <div className="agency-text">
-            <p>
+            <p className="rise" style={rank(2)}>
               Depuis l'invention du transit chronométrique, TimeTravel Agency est la seule maison
               habilitée à conduire des voyageurs civils vers le passé. Chaque expédition est encadrée
               par des guides certifiés et respecte le protocole de non-interférence.
             </p>
             <div className="stats">
-              <div><strong>3</strong><span>époques ouvertes</span></div>
-              <div><strong>0</strong><span>paradoxe enregistré</span></div>
-              <div><strong>2 412</strong><span>voyageurs escortés</span></div>
+              <div className="rise" style={rank(3)}><strong>3</strong><span>époques ouvertes</span></div>
+              <div className="rise" style={rank(4)}><strong>0</strong><span>paradoxe enregistré</span></div>
+              <div className="rise" style={rank(5)}><strong>2 412</strong><span>voyageurs escortés</span></div>
             </div>
           </div>
         </div>
@@ -367,21 +387,21 @@ export default function App() {
       {/* DESTINATIONS + TIMELINE */}
       <section id="destinations" className="dest">
         <div className="dest-head" data-reveal>
-          <p className="eyebrow">Les destinations</p>
-          <h2>Trois portes vers l'Histoire</h2>
+          <p className="eyebrow rise">Les destinations</p>
+          <h2 className="rise" style={rank(1)}>Trois portes vers l'Histoire</h2>
         </div>
         <div className="timeline">
           <div className="timeline-rail"><div className="timeline-fill" /></div>
           {DESTINATIONS.map((d, i) => (
             <article className={`dest-card ${i % 2 ? "right" : "left"}`} key={d.id} data-reveal>
-              <div className="dest-node"><span>{d.year}</span></div>
-              <div className="dest-visual"><DestinationArt dest={d} /></div>
+              <div className="dest-node"><span className="rise" style={rank(1)}>{d.year}</span></div>
+              <div className="dest-visual rise"><DestinationArt dest={d} /></div>
               <div className="dest-info">
-                <p className="dest-tag">{d.yearLabel} · {d.intensity}</p>
-                <h3>{d.name}</h3>
-                <p className="dest-line">{d.tagline}</p>
-                <p className="dest-blurb">{d.blurb}</p>
-                <div className="dest-foot">
+                <p className="dest-tag rise" style={rank(2)}>{d.yearLabel} · {d.intensity}</p>
+                <h3 className="rise" style={rank(3)}>{d.name}</h3>
+                <p className="dest-line rise" style={rank(4)}>{d.tagline}</p>
+                <p className="dest-blurb rise" style={rank(5)}>{d.blurb}</p>
+                <div className="dest-foot rise" style={rank(6)}>
                   <span className="dest-price">{fmt(d.price)}<small> / {d.duration}</small></span>
                   <button onClick={() => setActive(d)}>Détails →</button>
                 </div>
@@ -394,23 +414,23 @@ export default function App() {
       {/* QUIZ */}
       <section id="quiz" className="quiz-sec" data-reveal>
         <div className="quiz-head">
-          <p className="eyebrow">Recommandation personnalisée</p>
-          <h2>Quelle époque vous attend ?</h2>
-          <p className="lede">Quatre questions. Notre conseiller détermine votre destination idéale.</p>
+          <p className="eyebrow rise">Recommandation personnalisée</p>
+          <h2 className="rise" style={rank(1)}>Quelle époque vous attend ?</h2>
+          <p className="lede rise" style={rank(2)}>Quatre questions. Notre conseiller détermine votre destination idéale.</p>
         </div>
         {reco ? (
           <div className="reco">
-            <p className="reco-label">Votre époque idéale</p>
-            <h3>{reco.name}</h3>
-            <div className="reco-visual"><DestinationArt dest={reco} /></div>
-            <p>{reco.blurb}</p>
-            <div className="reco-actions">
+            <p className="reco-label rise">Votre époque idéale</p>
+            <h3 className="rise" style={rank(1)}>{reco.name}</h3>
+            <div className="reco-visual rise" style={rank(2)}><DestinationArt dest={reco} /></div>
+            <p className="rise" style={rank(3)}>{reco.blurb}</p>
+            <div className="reco-actions rise" style={rank(4)}>
               <button className="btn-gold" onClick={() => { setActive(reco); }}>Voir le détail</button>
               <button className="btn-ghost" onClick={() => setReco(null)}>Refaire le quiz</button>
             </div>
           </div>
         ) : (
-          <Quiz onResult={setReco} />
+          <div className="rise" style={rank(3)}><Quiz onResult={setReco} /></div>
         )}
       </section>
 
@@ -418,12 +438,12 @@ export default function App() {
       <section id="booking" className="booking" data-reveal>
         <div className="booking-grid">
           <div>
-            <p className="eyebrow">Réservation</p>
-            <h2>Embarquez pour le passé</h2>
-            <p className="lede">Sélectionnez votre époque et vos dates. Notre bureau temporel confirme sous 48 h.</p>
+            <p className="eyebrow rise">Réservation</p>
+            <h2 className="rise" style={rank(1)}>Embarquez pour le passé</h2>
+            <p className="lede rise" style={rank(2)}>Sélectionnez votre époque et vos dates. Notre bureau temporel confirme sous 48 h.</p>
           </div>
           {booking.done ? (
-            <div className="booking-done">
+            <div className="booking-done rise">
               <span className="check">✓</span>
               <h3>Demande envoyée</h3>
               <p>
@@ -435,7 +455,7 @@ export default function App() {
               </button>
             </div>
           ) : (
-            <div className="booking-form">
+            <div className="booking-form rise" style={rank(3)}>
               <label>Époque
                 <select value={booking.dest} onChange={(e) => setBooking({ ...booking, dest: e.target.value })}>
                   {DESTINATIONS.map((d) => <option key={d.id} value={d.id}>{d.name} — {fmt(d.price)}</option>)}
@@ -502,22 +522,56 @@ const CSS = `
 :root{
   --night:#0B1026; --slate:#13183A; --brass:#C9A45C; --parch:#E8D9B5; --astral:#7B9EC4;
   --line:rgba(201,164,92,.22);
+  /* mouvement : profil "luxe", lent et sans rebond */
+  --ease-out:cubic-bezier(.22,.61,.36,1);
+  --ease-soft:cubic-bezier(.4,0,.2,1);
+  --ease-loop:cubic-bezier(.37,0,.63,1);
+  --quick:.18s; --std:.6s; --slow:1.1s;
+  --step:70ms; --shift:20px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 .app{background:var(--night);color:var(--parch);font-family:'Inter',sans-serif;overflow-x:hidden}
 h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:600;letter-spacing:.01em;color:#fff}
 .eyebrow{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--brass);margin-bottom:.9rem}
 .lede{color:var(--astral);font-size:1.05rem;line-height:1.7;max-width:46ch}
-.btn-gold{background:var(--brass);color:#1a1408;border:none;padding:.85rem 1.6rem;border-radius:2px;font-weight:600;font-size:.9rem;cursor:pointer;letter-spacing:.02em;transition:.25s}
+.btn-gold{background:var(--brass);color:#1a1408;border:none;padding:.85rem 1.6rem;border-radius:2px;font-weight:600;font-size:.9rem;cursor:pointer;letter-spacing:.02em;transition:background-color var(--quick) var(--ease-soft),transform var(--quick) var(--ease-soft)}
 .btn-gold:hover{background:#d9b873;transform:translateY(-2px)}
+.btn-gold:active,.btn-ghost:active{transform:scale(.98)}
 .btn-gold.full{width:100%;margin-top:.6rem}
-.btn-ghost{background:transparent;color:var(--parch);border:1px solid var(--line);padding:.85rem 1.6rem;border-radius:2px;font-weight:500;font-size:.9rem;cursor:pointer;transition:.25s}
+.btn-ghost{background:transparent;color:var(--parch);border:1px solid var(--line);padding:.85rem 1.6rem;border-radius:2px;font-weight:500;font-size:.9rem;cursor:pointer;transition:border-color var(--quick) var(--ease-soft),color var(--quick) var(--ease-soft),transform var(--quick) var(--ease-soft)}
 .btn-ghost:hover{border-color:var(--brass);color:#fff}
 
-/* reveal */
-[data-reveal]{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform .8s ease}
-[data-reveal].is-visible{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){[data-reveal]{opacity:1;transform:none;transition:none}}
+/* entrées : une seule signature, décalée par --i.
+   "translate" (et non "transform") pour ne pas écraser les transform de position et de survol.
+   Dans une section pas encore vue, l'animation attend sur sa première image. */
+.rise{animation:rise var(--std) var(--ease-out) calc(var(--i,0)*var(--step)) backwards}
+@keyframes rise{from{opacity:0;translate:0 var(--shift)}}
+[data-reveal]:not(.is-visible) .rise,[data-reveal]:not(.in-view) .art *{animation-play-state:paused}
+
+/* scènes : un mouvement par époque */
+.art *{transform-box:fill-box}
+.art{--wait:.35s}
+/* Crétacé : masse, lenteur, la terre se soulève */
+.art-cretace .sun{animation:sun-up 1.2s var(--ease-out) var(--wait) backwards}
+.art-cretace .peak{animation:uplift var(--slow) var(--ease-out) calc(var(--wait) + var(--i)*.14s) backwards}
+.art-cretace .saurian{animation:prowl var(--slow) var(--ease-out) calc(var(--wait) + .5s) backwards}
+.art-cretace .fern{transform-origin:50% 100%;animation:sprout .8s var(--ease-out) calc(var(--wait) + .45s + var(--i)*.12s) backwards,sway calc(5s + var(--i)*1.5s) var(--ease-loop) 2s infinite}
+@keyframes sun-up{from{opacity:0;translate:0 46px}}
+@keyframes uplift{from{translate:0 78px}}
+@keyframes prowl{from{opacity:0;translate:34px 0}}
+@keyframes sprout{from{scale:1 0}}
+@keyframes sway{25%{rotate:2.5deg}75%{rotate:-2.5deg}}
+/* Florence : le trait d'abord, la couleur ensuite */
+.art-florence .ink{stroke-width:1.4;stroke-dasharray:1;stroke-opacity:0;animation:sketch 1.1s var(--ease-soft) calc(var(--wait) + var(--i)*55ms) backwards}
+.art-florence .window{animation:kindle .5s var(--ease-out) calc(var(--wait) + 1.1s + var(--i)*50ms) backwards,glow 4.5s var(--ease-loop) calc(2.5s + var(--i)*.6s) infinite}
+@keyframes sketch{0%{stroke-dashoffset:1;stroke-opacity:1;fill-opacity:0}55%{stroke-dashoffset:0;stroke-opacity:1;fill-opacity:0}100%{stroke-dashoffset:0;stroke-opacity:0;fill-opacity:1}}
+@keyframes kindle{from{opacity:0}}
+@keyframes glow{50%{opacity:.6}}
+/* Paris : le fer monte, puis la ville s'illumine */
+.art-paris .iron{stroke-dasharray:1;animation:build .3s var(--ease-soft) calc(var(--wait) + var(--i)*.16s) backwards}
+.art-paris .leg{animation-duration:.9s}
+.art-paris .lamp{animation:kindle .25s var(--ease-out) calc(var(--wait) + 1s + var(--i)*35ms) backwards,glow calc(2.6s + var(--i)*.17s) var(--ease-loop) calc(2.5s + var(--i)*.23s) infinite}
+@keyframes build{from{stroke-dashoffset:1;stroke-opacity:0}10%{stroke-opacity:1}}
 
 /* nav */
 .nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:1rem 2.4rem;background:rgba(11,16,38,.78);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -525,13 +579,13 @@ h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:600;letter-spacing:.
 .brand em{color:var(--brass);font-style:normal}
 .brand-mark{color:var(--brass);margin-right:.3rem}
 .nav nav{display:flex;gap:.4rem;align-items:center}
-.nav nav button{background:none;border:none;color:var(--parch);font-family:'Inter';font-size:.85rem;padding:.5rem .9rem;cursor:pointer;border-radius:2px;transition:.2s}
+.nav nav button{background:none;border:none;color:var(--parch);font-family:'Inter';font-size:.85rem;padding:.5rem .9rem;cursor:pointer;border-radius:2px;transition:color var(--quick) var(--ease-soft),background-color var(--quick) var(--ease-soft)}
 .nav nav button:hover{color:#fff}
 .nav-cta{border:1px solid var(--brass)!important;color:var(--brass)!important}
 .nav-cta:hover{background:var(--brass);color:#1a1408!important}
 
 /* hero */
-.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:7rem 2.4rem 3rem;background:radial-gradient(120% 90% at 70% 10%,#1c2550 0%,var(--night) 55%)}
+.hero{--step:100ms;position:relative;overflow:hidden;min-height:100vh;display:flex;align-items:center;padding:7rem 2.4rem 3rem;background:radial-gradient(120% 90% at 70% 10%,#1c2550 0%,var(--night) 55%)}
 .hero-stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 60% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 80% 60%,var(--astral),transparent),radial-gradient(1px 1px at 35% 70%,#fff,transparent),radial-gradient(1px 1px at 90% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 10% 80%,var(--brass),transparent);opacity:.5;transform:translateY(var(--y,0))}
 .hero-inner{position:relative;max-width:760px}
 .hero h1{font-size:clamp(3.4rem,9vw,6.6rem);line-height:.96;margin:.4rem 0 1.4rem}
@@ -543,7 +597,7 @@ h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:600;letter-spacing:.
 .hero-coords button:last-child{border-right:none}
 .hero-coords strong{display:block;font-family:'Cormorant Garamond';font-size:1.5rem;color:var(--brass)}
 .hero-coords span{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--astral)}
-.scroll-hint{position:absolute;bottom:1.6rem;left:50%;transform:translateX(-50%);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--astral);animation:bob 2s infinite}
+.scroll-hint{position:absolute;bottom:1.6rem;left:50%;transform:translateX(-50%);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--astral);animation:bob 2.6s var(--ease-loop) infinite}
 @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
 
 /* agency */
@@ -583,11 +637,12 @@ h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:600;letter-spacing:.
 .quiz-head h2{font-size:clamp(2rem,4vw,3rem)}
 .quiz-card,.reco{max-width:620px;margin:0 auto;background:rgba(11,16,38,.6);border:1px solid var(--line);border-radius:6px;padding:2.6rem}
 .quiz-progress{display:flex;gap:.5rem;margin-bottom:1.8rem}
-.quiz-progress span{flex:1;height:3px;background:var(--line);border-radius:2px}
+.quiz-progress span{flex:1;height:3px;background:var(--line);border-radius:2px;transition:background-color var(--std) var(--ease-soft)}
 .quiz-progress span.on{background:var(--brass)}
+.quiz-card{--step:50ms;--shift:12px}
 .quiz-card h3{font-size:1.7rem;margin-bottom:1.6rem;text-align:center}
 .quiz-opts{display:flex;flex-direction:column;gap:.8rem}
-.quiz-opts button{background:rgba(123,158,196,.08);border:1px solid var(--line);color:var(--parch);padding:1rem 1.2rem;border-radius:3px;cursor:pointer;font-size:.95rem;text-align:left;transition:.2s}
+.quiz-opts button{width:100%;background:rgba(123,158,196,.08);border:1px solid var(--line);color:var(--parch);padding:1rem 1.2rem;border-radius:3px;cursor:pointer;font-size:.95rem;text-align:left;transition:border-color var(--quick) var(--ease-soft),background-color var(--quick) var(--ease-soft),transform var(--quick) var(--ease-soft)}
 .quiz-opts button:hover{border-color:var(--brass);background:rgba(201,164,92,.1);transform:translateX(4px)}
 .quiz-reset{display:block;margin:1.6rem auto 0;background:none;border:none;color:var(--astral);font-size:.8rem;cursor:pointer;letter-spacing:.1em}
 .reco{text-align:center}
@@ -618,10 +673,9 @@ h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:600;letter-spacing:.
 .foot-credits{margin-top:.8rem;font-size:.78rem;opacity:.7}
 
 /* modal */
-.modal{position:fixed;inset:0;z-index:80;background:rgba(5,8,20,.8);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1.4rem;animation:fade .3s}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-.modal-card{background:var(--slate);border:1px solid var(--line);border-radius:8px;max-width:560px;width:100%;overflow:hidden;position:relative;animation:pop .3s}
-@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(5,8,20,.8);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1.4rem;animation:kindle .25s var(--ease-out)}
+.modal-card{background:var(--slate);border:1px solid var(--line);border-radius:8px;max-width:560px;width:100%;overflow:hidden;position:relative;animation:pop .4s var(--ease-out)}
+@keyframes pop{from{opacity:0;scale:.97}}
 .modal-x{position:absolute;top:1rem;right:1rem;z-index:2;background:rgba(0,0,0,.4);border:none;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:.9rem}
 .modal-visual{height:220px}
 .modal-body{padding:2rem}
@@ -635,19 +689,19 @@ h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:600;letter-spacing:.
 .modal-meta span:first-child{color:var(--brass);font-family:'Cormorant Garamond';font-size:1.3rem}
 
 /* chatbot */
-.chat-fab{position:fixed;bottom:1.6rem;right:1.6rem;z-index:90;width:60px;height:60px;border-radius:50%;background:var(--brass);color:#1a1408;border:none;font-size:1.5rem;cursor:pointer;box-shadow:0 10px 30px rgba(201,164,92,.4);transition:.25s}
+.chat-fab{position:fixed;bottom:1.6rem;right:1.6rem;z-index:90;width:60px;height:60px;border-radius:50%;background:var(--brass);color:#1a1408;border:none;font-size:1.5rem;cursor:pointer;box-shadow:0 10px 30px rgba(201,164,92,.4);transition:transform var(--quick) var(--ease-soft)}
 .chat-fab:hover{transform:scale(1.08)}
-.chat-panel{position:fixed;bottom:5.6rem;right:1.6rem;z-index:90;width:360px;max-width:calc(100vw - 2rem);height:520px;max-height:calc(100vh - 8rem);background:var(--slate);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6);animation:pop .3s}
+.chat-panel{position:fixed;bottom:5.6rem;right:1.6rem;z-index:90;width:360px;max-width:calc(100vw - 2rem);height:520px;max-height:calc(100vh - 8rem);background:var(--slate);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6);transform-origin:100% 100%;animation:pop .35s var(--ease-out)}
 .chat-head{padding:1rem 1.2rem;background:var(--night);border-bottom:1px solid var(--line)}
 .chat-head strong{font-family:'Cormorant Garamond';font-size:1.2rem;color:#fff}
 .chat-status{color:#7bd49a;font-size:.7rem;margin-left:.6rem}
 .chat-head small{display:block;color:var(--astral);font-size:.72rem;margin-top:.2rem}
 .chat-body{flex:1;overflow-y:auto;padding:1.2rem;display:flex;flex-direction:column;gap:.8rem}
-.bubble{max-width:82%;padding:.7rem .9rem;border-radius:12px;font-size:.88rem;line-height:1.5}
+.bubble{--shift:8px;max-width:82%;padding:.7rem .9rem;border-radius:12px;font-size:.88rem;line-height:1.5}
 .bubble.bot{background:rgba(123,158,196,.12);color:var(--parch);align-self:flex-start;border-bottom-left-radius:3px}
 .bubble.user{background:var(--brass);color:#1a1408;align-self:flex-end;border-bottom-right-radius:3px}
 .chat-quick{display:flex;gap:.4rem;padding:0 1rem .6rem;flex-wrap:wrap}
-.chat-quick button{background:rgba(201,164,92,.1);border:1px solid var(--line);color:var(--brass);font-size:.74rem;padding:.4rem .7rem;border-radius:20px;cursor:pointer;transition:.2s}
+.chat-quick button{background:rgba(201,164,92,.1);border:1px solid var(--line);color:var(--brass);font-size:.74rem;padding:.4rem .7rem;border-radius:20px;cursor:pointer;transition:background-color var(--quick) var(--ease-soft),color var(--quick) var(--ease-soft)}
 .chat-quick button:hover{background:var(--brass);color:#1a1408}
 .chat-input{display:flex;gap:.5rem;padding:.9rem 1rem;border-top:1px solid var(--line);background:var(--night)}
 .chat-input input{flex:1;background:var(--slate);border:1px solid var(--line);color:#fff;padding:.7rem;border-radius:20px;font-family:'Inter';font-size:.85rem}
@@ -668,5 +722,14 @@ h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:600;letter-spacing:.
   .stats{flex-wrap:wrap;gap:1.4rem}
   .hero-coords{flex-wrap:wrap;gap:.6rem}
   .hero-coords button{border-right:none;padding:.4rem 0;flex:1 0 40%}
+  .hero-stars{transform:none}
+}
+
+/* mouvement réduit : un simple fondu, aucun déplacement, aucune boucle */
+@media (prefers-reduced-motion:reduce){
+  :root,.hero,.quiz-card,.bubble{--shift:0px;--step:0ms;--std:.3s}
+  .art *,.scroll-hint{animation:none!important}
+  .modal-card,.chat-panel{animation-name:kindle}
+  .hero-stars,.app button,.app button:hover,.app button:active{transform:none}
 }
 `;
